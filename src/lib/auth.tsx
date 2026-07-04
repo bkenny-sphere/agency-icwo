@@ -109,10 +109,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
     setPlatformAccountProvider(() => tenantRef.current);
-    setUnauthorizedHandler(() => {
-      void loginWithRedirect();
-    });
-  }, [isAuthenticated, getAccessTokenSilently, loginWithRedirect]);
+    // A 401 that already survived a silent token refresh (see ApiClient) means
+    // the caller lacks ACCESS to that resource — not that the Auth0 session is
+    // dead. Do NOT bounce to login: that loops forever against the no-access
+    // rosters and never lets the user see why. Instead let role resolution fall
+    // through to `canAccess === false`, which renders the "No access" screen and
+    // stays there. Genuine session expiry is handled by the silent-refresh timer
+    // above; if the Auth0 session is truly gone, `isAuthenticated` flips false
+    // and routing shows the login page on its own.
+    setUnauthorizedHandler(() => {});
+  }, [isAuthenticated, getAccessTokenSilently]);
 
   // Clear user during render (not in effect) when the auth session drops.
   const prevAuthKey = useRef<string | null>(null);

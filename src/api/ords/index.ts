@@ -37,6 +37,9 @@ export const ords = {
   getCampaign: campaigns.getCampaign,
   createCampaign: campaigns.createCampaign,
   updateCampaign: campaigns.updateCampaign,
+  archiveCampaign: campaigns.archiveCampaign,
+  restoreCampaign: campaigns.restoreCampaign,
+  deleteCampaign: campaigns.deleteCampaign,
 
   // stages
   listStages: stages.listStages,

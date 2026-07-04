@@ -3,7 +3,7 @@ import { col, fetchList, genId, json, num, sicwoClient, str, type OrdsRow } from
 
 export function mapAudit(row: OrdsRow): AuditEntry {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     campaignId: str(col(row, 'campaign_id')),
     stageNo: num(col(row, 'stage_no')),
     actor: str(col(row, 'actor')),

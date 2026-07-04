@@ -15,16 +15,15 @@ export const ordsBases = {
    */
   crbnElements: import.meta.env.VITE_ORDS_CRBN_ELEMENTS ?? `${root}/v1`,
   /**
-   * SICWO golden-table CRUD. Exposed as ORDS AutoREST objects (kebab aliases:
-   * campaigns, campaign-stages, creators, approvals, ...) under the schema
-   * AutoREST root, which natively provides the `items/hasMore/limit/offset`
-   * envelope + `?q=` filtering this app's HTTP layer consumes. See db/03.
+   * SICWO resource module (base path v1/sicwo/), mirroring the sibling
+   * crbn-elements / psot.v1 modules. Kebab resources (campaigns,
+   * campaign-stages, creators, approvals, ...) are json/collection + json/item
+   * handlers that natively provide the `items/hasMore/limit/offset` envelope +
+   * `?q=` filtering this app's HTTP layer consumes, and item routes key on the
+   * UUID business key. Also hosts access/admins|users and the ai/analyze
+   * handler. Secured by the jwt.dev.cephisso.api scope-privilege. See db/03.
    */
-  sicwo: import.meta.env.VITE_ORDS_SICWO ?? root,
-  /**
-   * SICWO custom REST module (base path v1/sicwo/): hosts the AI orchestration
-   * handler POST /ai/analyze (RAG/draft over CALL_LLM_MODEL/COMPARE_FILES). See
-   * db/04.
-   */
+  sicwo: import.meta.env.VITE_ORDS_SICWO ?? `${root}/v1/sicwo`,
+  /** Same module base — AI orchestration handler lives at /v1/sicwo/ai/analyze. */
   sicwoFn: import.meta.env.VITE_ORDS_SICWO_FN ?? `${root}/v1/sicwo`,
 } as const;

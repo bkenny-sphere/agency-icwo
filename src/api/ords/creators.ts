@@ -3,7 +3,7 @@ import { col, fetchList, genId, getOne, json, num, sicwoClient, str, type OrdsRo
 
 export function mapCreator(row: OrdsRow): Creator {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     handle: str(col(row, 'handle')),
     platforms: json<string[]>(col(row, 'platforms'), []),
     agencyContact: str(col(row, 'agency_contact')),
@@ -19,7 +19,7 @@ export function mapCreator(row: OrdsRow): Creator {
 
 export function mapCampaignCreator(row: OrdsRow): CampaignCreator {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     campaignId: str(col(row, 'campaign_id')),
     creatorId: str(col(row, 'creator_id')),
     status: (str(col(row, 'status')) || 'prospect') as CreatorLinkStatus,

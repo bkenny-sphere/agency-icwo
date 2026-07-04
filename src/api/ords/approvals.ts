@@ -3,7 +3,7 @@ import { col, fetchList, genId, getOne, json, num, sicwoClient, str, type OrdsRo
 
 export function mapApproval(row: OrdsRow): Approval {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     campaignId: str(col(row, 'campaign_id')),
     stageId: str(col(row, 'stage_id')) || null,
     stageNo: num(col(row, 'stage_no')),

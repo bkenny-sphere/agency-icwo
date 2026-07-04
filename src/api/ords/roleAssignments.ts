@@ -20,7 +20,7 @@ export function isWorkflowRole(role: UserRole): boolean {
 
 function mapRoleAssignment(row: OrdsRow): RoleAssignment {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     userId: str(col(row, 'user_id')),
     role: (str(col(row, 'role')) || 'user') as UserRole,
     grantedBy: str(col(row, 'created_by')),

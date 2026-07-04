@@ -14,7 +14,7 @@ import {
 
 export function mapAnalysis(row: OrdsRow): AiAnalysis {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     campaignId: str(col(row, 'campaign_id')),
     stageNo: num(col(row, 'stage_no')),
     analysisType: (str(col(row, 'analysis_type')) || 'campaign_summary') as AiAnalysisType,
@@ -57,8 +57,8 @@ export async function runAnalysis(input: RunAnalysisInput): Promise<AiAnalysis> 
     stage_no: input.stageNo ?? null,
     analysis_type: input.analysisType,
     input_criteria: input.inputCriteria,
-    source_refs: JSON.stringify(input.sourceRefs ?? []),
-    context_data: JSON.stringify(input.contextData ?? {}),
+    source_refs: input.sourceRefs ?? [],
+    context_data: input.contextData ?? {},
   });
   return mapAnalysis(created ?? { uuid, analysis_type: input.analysisType });
 }

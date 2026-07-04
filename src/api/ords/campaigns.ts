@@ -7,9 +7,17 @@ import type {
 } from '../types';
 import { col, fetchList, genId, getOne, json, num, sicwoClient, str, type OrdsRow } from './http';
 
+/** Child collections keyed by `campaign_id`, purged when a campaign is deleted. */
+const CAMPAIGN_CHILD_PATHS = [
+  '/campaign-stages',
+  '/tasks',
+  '/approvals',
+  '/campaign-creators',
+] as const;
+
 export function mapCampaign(row: OrdsRow): Campaign {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     client: str(col(row, 'client')),
     objective: str(col(row, 'objective')),
     platforms: json<string[]>(col(row, 'platforms'), []),
@@ -91,4 +99,41 @@ export async function createCampaign(data: {
 export async function updateCampaign(id: string, data: Partial<Campaign>): Promise<Campaign> {
   const updated = await sicwoClient.patch<OrdsRow>(`/campaigns/${id}`, toBody(data));
   return mapCampaign(updated ?? { uuid: id, ...toBody(data) });
+}
+
+/** Soft-archive: flips status to `archived` so it drops out of active views. */
+export async function archiveCampaign(id: string): Promise<Campaign> {
+  return updateCampaign(id, { status: 'archived' });
+}
+
+/** Restore an archived campaign to the status matching its current stage. */
+export async function restoreCampaign(id: string, status: CampaignStatus): Promise<Campaign> {
+  return updateCampaign(id, { status });
+}
+
+/** Best-effort purge of a campaign's `campaign_id`-keyed children (ignores failures). */
+async function purgeChildren(campaignId: string): Promise<void> {
+  for (const path of CAMPAIGN_CHILD_PATHS) {
+    try {
+      const rows = await fetchList(sicwoClient, path, { q: { campaign_id: campaignId } });
+      await Promise.all(
+        rows
+          .map((r) => str(col(r, 'uuid') ?? col(r, 'id')))
+          .filter(Boolean)
+          .map((uuid) => sicwoClient.delete(`${path}/${uuid}`)),
+      );
+    } catch {
+      // A missing/empty child collection shouldn't block the campaign delete.
+    }
+  }
+}
+
+/**
+ * Permanently delete a campaign and its operational children (stages, tasks,
+ * approvals, campaign-creators). Intended for purging junk/broken rows; prefer
+ * `archiveCampaign` for normal cleanup so the audit trail is preserved.
+ */
+export async function deleteCampaign(id: string): Promise<void> {
+  await purgeChildren(id);
+  await sicwoClient.delete(`/campaigns/${id}`);
 }

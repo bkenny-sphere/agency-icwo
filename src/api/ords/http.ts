@@ -41,7 +41,9 @@ export function ordsQuery(opts: OrdsQueryOptions = {}): string {
 
 /**
  * Fetch a full ORDS collection, following pagination until `hasMore` is false.
- * `path` is the resource path WITHOUT query string (e.g. '/campaigns').
+ * `path` is the resource path WITHOUT query string (e.g. '/campaigns'). The
+ * SICWO resource module matches collection routes without a trailing slash
+ * (like the sibling psot.v1 module), so `${base}/campaigns?q=...` resolves.
  */
 export async function fetchList<T = OrdsRow>(
   client: ApiClient,
@@ -65,14 +67,13 @@ export async function fetchList<T = OrdsRow>(
 }
 
 /**
- * Read a single record by its business id (UUID) via a filtered list. Works
- * regardless of whether the ORDS item route is keyed by surrogate or uuid.
+ * Read a single record by its UUID business key via a filtered list.
  */
 export async function getOne<T = OrdsRow>(
   client: ApiClient,
   path: string,
   id: string,
-  idField = 'id',
+  idField = 'uuid',
 ): Promise<T | undefined> {
   const items = await fetchList<T>(client, path, { q: { [idField]: id }, limit: 1 });
   return items[0];

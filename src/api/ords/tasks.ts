@@ -3,7 +3,7 @@ import { bool, col, fetchList, genId, numFlag, num, sicwoClient, str, type OrdsR
 
 export function mapTask(row: OrdsRow): CampaignTask {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     campaignId: str(col(row, 'campaign_id')),
     stageNo: num(col(row, 'stage_no')),
     title: str(col(row, 'title')),

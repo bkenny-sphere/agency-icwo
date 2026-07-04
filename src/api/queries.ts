@@ -138,6 +138,77 @@ export function useUpdateCampaign(campaignId: string) {
   });
 }
 
+export function useArchiveCampaign() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { campaign: Campaign; actor: string }) => {
+      const { campaign, actor } = input;
+      await ords.archiveCampaign(campaign.id);
+      await ords.logAudit({
+        campaignId: campaign.id,
+        stageNo: campaign.currentStageNo,
+        actor,
+        actionType: 'campaign.archived',
+        entityType: 'campaign',
+        entityId: campaign.id,
+        summary: `Campaign archived (${campaign.client})`,
+      });
+    },
+    onSuccess: (_r, input) => {
+      qc.invalidateQueries({ queryKey: queryKeys.campaigns });
+      qc.invalidateQueries({ queryKey: queryKeys.campaign(input.campaign.id) });
+    },
+  });
+}
+
+export function useRestoreCampaign() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { campaign: Campaign; actor: string }) => {
+      const { campaign, actor } = input;
+      const status = STAGE_TO_CAMPAIGN_STATUS[campaign.currentStageNo] ?? 'intake';
+      await ords.restoreCampaign(campaign.id, status);
+      await ords.logAudit({
+        campaignId: campaign.id,
+        stageNo: campaign.currentStageNo,
+        actor,
+        actionType: 'campaign.restored',
+        entityType: 'campaign',
+        entityId: campaign.id,
+        summary: `Campaign restored to ${status} (${campaign.client})`,
+      });
+    },
+    onSuccess: (_r, input) => {
+      qc.invalidateQueries({ queryKey: queryKeys.campaigns });
+      qc.invalidateQueries({ queryKey: queryKeys.campaign(input.campaign.id) });
+    },
+  });
+}
+
+/**
+ * Permanently delete a campaign + its operational children. Audit-logs the
+ * purge first (SICWO_AUDIT_LOG is not cascaded, so the record survives).
+ */
+export function useDeleteCampaign() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { campaign: Campaign; actor: string }) => {
+      const { campaign, actor } = input;
+      await ords.logAudit({
+        campaignId: campaign.id,
+        stageNo: campaign.currentStageNo,
+        actor,
+        actionType: 'campaign.deleted',
+        entityType: 'campaign',
+        entityId: campaign.id,
+        summary: `Campaign permanently deleted (${campaign.client})`,
+      });
+      await ords.deleteCampaign(campaign.id);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.campaigns }),
+  });
+}
+
 /* ------------------------------ stages ----------------------------- */
 
 export function useStages(campaignId: string) {

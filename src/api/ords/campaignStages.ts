@@ -4,7 +4,7 @@ import { STAGE_DEFS } from '@/lib/stages';
 
 export function mapStage(row: OrdsRow): CampaignStage {
   return {
-    id: str(col(row, 'id') ?? col(row, 'uuid')),
+    id: str(col(row, 'uuid') ?? col(row, 'id')),
     campaignId: str(col(row, 'campaign_id')),
     stageNo: num(col(row, 'stage_no'), 1) ?? 1,
     status: (str(col(row, 'status')) || 'not_started') as StageStatus,
